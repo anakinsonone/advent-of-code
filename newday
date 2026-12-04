@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Create <year>/day<N>/ with day<N>.cpp and day<N>.input.txt.
+# Usage: ./newday [day]   (defaults to today's day of the month)
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+year="$(date +%Y)"
+day="${1:-$(date +%-d)}"
+
+if ! [[ "$day" =~ ^[0-9]+$ ]]; then
+    echo "newday: day must be a number, got '$day'" >&2
+    exit 1
+fi
+
+dir="$root/$year/day$day"
+mkdir -p "$dir"
+
+for file in "$dir/day$day.cpp" "$dir/day$day.input.txt"; do
+    if [[ -e "$file" ]]; then
+        echo "exists:  ${file#"$root"/}"
+    else
+        touch "$file"
+        echo "created: ${file#"$root"/}"
+    fi
+done
